@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: inventory-api
+  namespace: argocd
+  finalizers:
+    # Deleting the Application also deletes the resources it created.
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: inventory
+  source:
+    repoURL: https://github.com/Crypt0Dock/k8s-gitops-delivery.git
+    targetRevision: main
+    path: charts/inventory-api
+    helm:
+      valueFiles:
+        - values.yaml
+      # k3d-specific bits kept here rather than in values.yaml, which stays
+      # cluster-agnostic. image.tag is NOT set here: CI bumps it in values.yaml.
+      valuesObject:
+        ingress:
+          enabled: true
+          className: traefik
+          host: inventory.localhost
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: inventory
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

@@ -10,3 +10,5 @@ htmlcov/
 .env
 # rendered manifests from `make lint`
 /build/
+# kubeconfig written by scripts/cluster.sh
+.kubeconfig

@@ -9,4 +9,4 @@ config:
 ingress:
   enabled: true
   className: traefik
-  host: inventory.localhost
+  host: inventory-dev.localhost

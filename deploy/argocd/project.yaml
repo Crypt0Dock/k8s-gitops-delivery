@@ -1,0 +1,18 @@
+# A dedicated project instead of "default": Argo CD may only deploy this repo,
+# only into the inventory namespace, and may only create a Namespace at
+# cluster scope. A mistake in the chart cannot touch anything else.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: inventory
+  namespace: argocd
+spec:
+  description: inventory-api delivered from GitHub
+  sourceRepos:
+    - https://github.com/Crypt0Dock/k8s-gitops-delivery.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: inventory
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
