@@ -13,9 +13,15 @@ RUN /opt/venv/bin/pip install -r /tmp/requirements.txt \
     && /opt/venv/bin/pip uninstall -y pip
 
 FROM ${PYTHON_IMAGE}
+# Debian security fixes land before the python image is rebuilt (Trivy flagged
+# fixed openssl/glibc CVEs on the pinned digest), so apply them here. This trades
+# a bit of build reproducibility for not shipping known, already-fixed CVEs.
 # Nothing installs packages at runtime, so the base image's pip goes too.
 # /data is where SQLite lives; Kubernetes mounts an emptyDir over it.
-RUN python -m pip uninstall -y pip \
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip \
     && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
     && install -d -o 10001 -g 10001 /data
 COPY --from=build /opt/venv /opt/venv
