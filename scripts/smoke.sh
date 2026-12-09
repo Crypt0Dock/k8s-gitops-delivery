@@ -14,12 +14,16 @@ call() {
 }
 
 log "waiting for ${HOST_HEADER} to answer on ${BASE_URL}"
+# Traefik returns empty replies/404 for a few seconds after a fresh install.
+ready=false
 for _ in $(seq 1 30); do
-  if call -o /dev/null "${BASE_URL}/readyz"; then
+  if curl --silent --fail --max-time 5 -o /dev/null -H "Host: ${HOST_HEADER}" "${BASE_URL}/readyz"; then
+    ready=true
     break
   fi
   sleep 2
 done
+[[ "$ready" == true ]] || die "${HOST_HEADER} not ready after 60s"
 
 log "GET /healthz";  call "${BASE_URL}/healthz"; echo
 log "GET /readyz";   call "${BASE_URL}/readyz"; echo
