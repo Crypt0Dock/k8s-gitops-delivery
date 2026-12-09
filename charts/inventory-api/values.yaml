@@ -9,7 +9,7 @@ image:
   # GHCR needs a lowercase path.
   repository: ghcr.io/crypt0dock/inventory-api
   # Rewritten by CI on every push to main (short commit SHA). Do not edit by hand.
-  tag: "0.1.0"
+  tag: "c9668ba"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
