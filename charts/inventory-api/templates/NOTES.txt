@@ -1,0 +1,9 @@
+inventory-api {{ .Values.image.tag }} deployed in namespace {{ .Release.Namespace }}.
+{{- if .Values.ingress.enabled }}
+
+  curl -H 'Host: {{ .Values.ingress.host }}' http://127.0.0.1:<load-balancer-port>/readyz
+{{- else }}
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "inventory-api.fullname" . }} 8000:{{ .Values.service.port }}
+  curl http://127.0.0.1:8000/readyz
+{{- end }}

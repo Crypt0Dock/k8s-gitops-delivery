@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "inventory-api.fullname" . }}
+  labels:
+    {{- include "inventory-api.labels" . | nindent 4 }}
+data:
+  INVENTORY_LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  INVENTORY_PORT: "8000"
+  INVENTORY_DB_PATH: /data/inventory.db

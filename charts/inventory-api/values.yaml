@@ -1,0 +1,69 @@
+# Values used by Argo CD (deploy/argocd/application.yaml).
+# values-dev.yaml overrides a few of them for the local `make deploy-local` loop.
+
+# One replica on purpose: the SQLite store lives in the pod, so two replicas
+# would each have their own data. See "Known limitations" in the README.
+replicaCount: 1
+
+image:
+  # GHCR needs a lowercase path.
+  repository: ghcr.io/crypt0dock/inventory-api
+  # Rewritten by CI on every push to main (short commit SHA). Do not edit by hand.
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+config:
+  logLevel: INFO
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  host: inventory.example.com
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 128Mi
+
+probes:
+  liveness:
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    periodSeconds: 5
+    failureThreshold: 2
+
+# Seconds the pod keeps serving after being removed from the Service endpoints,
+# so kube-proxy/Traefik stop routing to it before the app gets SIGTERM.
+preStopSleepSeconds: 5
+
+# Only rendered when there is more than one pod to protect (replicaCount > 1 or HPA on).
+podDisruptionBudget:
+  maxUnavailable: 1
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+
+# Needs the Prometheus Operator CRDs (kube-prometheus-stack). Off by default so
+# the chart installs on a bare cluster.
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  labels: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

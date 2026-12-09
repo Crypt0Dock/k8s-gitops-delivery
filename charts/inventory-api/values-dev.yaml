@@ -1,0 +1,12 @@
+# Local loop on k3d: image built locally and imported with `k3d image import`.
+image:
+  repository: inventory-api
+  tag: dev
+
+config:
+  logLevel: DEBUG
+
+ingress:
+  enabled: true
+  className: traefik
+  host: inventory.localhost
