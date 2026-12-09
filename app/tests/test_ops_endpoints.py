@@ -60,6 +60,13 @@ def test_json_formatter_includes_extra_fields() -> None:
     assert "ts" in line
 
 
+def test_json_formatter_drops_uvicorn_color_message() -> None:
+    record = logging.makeLogRecord(
+        {"msg": "Started server process", "color_message": "\x1b[36mStarted\x1b[0m"}
+    )
+    assert "color_message" not in json.loads(JsonFormatter().format(record))
+
+
 def test_json_formatter_includes_exception() -> None:
     try:
         raise RuntimeError("boom")
