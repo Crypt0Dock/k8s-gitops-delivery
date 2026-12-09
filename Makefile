@@ -15,11 +15,14 @@ HADOLINT_IMAGE := hadolint/hadolint:v2.16.1
 TRIVY_IMAGE    := aquasec/trivy:0.77.0
 CRD_SCHEMAS    := https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
 
-.PHONY: help venv test lint lint-python lint-shell lint-docker lint-chart image scan \
+.PHONY: help tools venv test lint lint-python lint-shell lint-docker lint-chart image scan \
         cluster deploy-local smoke argocd destroy
 
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+
+tools: ## Install pinned kubectl, k3d, helm, kubeconform, shellcheck into ~/.local/bin
+	./scripts/install-tools.sh
 
 $(VENV)/.installed: app/requirements.txt app/requirements-dev.txt
 	python3 -m venv $(VENV)
